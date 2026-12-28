@@ -10,7 +10,7 @@ export const useWebSocket = (strategyId = null) => {
   const heartbeatInterval = useRef(null);
 
   const connect = useCallback(() => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('finovo_token');
     if (!token) {
       setError('No authentication token found');
       return;

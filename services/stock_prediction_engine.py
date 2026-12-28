@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass
 from enum import Enum
@@ -12,11 +12,13 @@ from enum import Enum
 import numpy as np
 import pandas as pd
 import yfinance as yf
-from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.ensemble import RandomForestClassifier
+
+from utils.cache import BoundedTTLCache
 
 logger = logging.getLogger(__name__)
+
+HORIZON_DAYS = 5  # trading days ahead the model predicts
 
 
 class Verdict(Enum):
@@ -48,6 +50,8 @@ class PredictionResult:
     risk_factors: List[str]
     opportunities: List[str]
     prediction_date: datetime
+    ml_score: float  # 0-100, chance of a rise
+    model_check: Optional[Dict[str, float]]  # accuracy on days the model had not seen
 
 
 class TechnicalIndicators:
@@ -125,13 +129,8 @@ class StockPredictionEngine:
     
     def __init__(self):
         self.technical_indicators = TechnicalIndicators()
-        self.scaler = StandardScaler()
-        self.ml_models = {
-            'rf': RandomForestClassifier(n_estimators=100, random_state=42),
-            'gb': GradientBoostingClassifier(n_estimators=100, random_state=42)
-        }
-        self.model_trained = False
-        
+        self.cache = BoundedTTLCache(max_size=200, ttl_seconds=900)  # a market scan asks for 45 stocks
+
     async def predict_stock(self, symbol: str, timeframe: str = "1D") -> PredictionResult:
         """
         Generate comprehensive stock prediction with ML and technical analysis.
@@ -144,8 +143,12 @@ class StockPredictionEngine:
             PredictionResult with detailed analysis
         """
         try:
-            # Fetch historical data
-            data = await self._fetch_stock_data(symbol)
+            cached = self.cache.get(f"{symbol}:{timeframe}")
+            if cached:
+                return cached
+
+            # Slow work runs in a thread so other visitors are not blocked
+            data = await asyncio.to_thread(self._fetch_stock_data, symbol)
             
             if data is None or len(data) < 50:
                 raise ValueError(f"Insufficient data for {symbol}")
@@ -160,7 +163,7 @@ class StockPredictionEngine:
             sentiment_score = self._calculate_sentiment_score(symbol, data, indicators)
             
             # ML prediction
-            ml_prediction = await self._ml_predict(data, indicators)
+            ml_prediction, model_check = await asyncio.to_thread(self._ml_predict, data, indicators)
             
             # Generate verdict
             verdict, confidence = self._generate_verdict(
@@ -183,7 +186,7 @@ class StockPredictionEngine:
                            volume_score * 0.2 + sentiment_score * 0.15 + 
                            ml_prediction * 0.1)
             
-            return PredictionResult(
+            result = PredictionResult(
                 symbol=symbol,
                 current_price=current_price,
                 verdict=verdict,
@@ -200,14 +203,18 @@ class StockPredictionEngine:
                 key_indicators=indicators,
                 risk_factors=risk_factors,
                 opportunities=opportunities,
-                prediction_date=datetime.now()
+                prediction_date=datetime.now(),
+                ml_score=ml_prediction,
+                model_check=model_check,
             )
+            self.cache.set(f"{symbol}:{timeframe}", result)
+            return result
             
         except Exception as e:
             logger.error(f"Error predicting {symbol}: {e}")
             raise
     
-    async def _fetch_stock_data(self, symbol: str, period: str = "1y") -> Optional[pd.DataFrame]:
+    def _fetch_stock_data(self, symbol: str, period: str = "3y") -> Optional[pd.DataFrame]:
         """Fetch historical stock data."""
         try:
             ticker = yf.Ticker(symbol + ".NS")
@@ -417,103 +424,59 @@ class StockPredictionEngine:
         
         return max(0, min(100, score))
     
-    async def _ml_predict(self, data: pd.DataFrame, indicators: Dict[str, Any]) -> float:
-        """ML-based prediction score (0-100)."""
-        try:
-            # Prepare features
-            features = self._prepare_features(data, indicators)
-            
-            if not self.model_trained:
-                # Train model with historical data
-                await self._train_models(features)
-            
-            # Predict
-            prediction = self._predict_with_models(features)
-            return prediction
-            
-        except Exception as e:
-            logger.error(f"ML prediction error: {e}")
-            return 50  # Neutral score on error
-    
+    def _ml_predict(self, data: pd.DataFrame, indicators: Dict[str, Any]) -> Tuple[float, Optional[Dict[str, float]]]:
+        """Chance (0-100) that the price is higher in HORIZON_DAYS days, and how well the model did on unseen days."""
+        features = self._prepare_features(data, indicators)
+        future_return = data['Close'].shift(-HORIZON_DAYS) / data['Close'] - 1
+        known = features[future_return.reindex(features.index).notna()]  # the last days have no answer yet
+        goes_up = (future_return[known.index] > 0).astype(int)
+
+        split = int(len(known) * 0.8)
+        if split < 100 or goes_up.iloc[:split - HORIZON_DAYS].nunique() < 2:
+            return 50.0, None  # not enough history to learn from
+
+        # Test on the newest 20% of days. The gap keeps training answers from reaching into the test days.
+        train = slice(0, split - HORIZON_DAYS)
+        test_answers = goes_up.iloc[split:]
+        model = self._new_model().fit(known.iloc[train], goes_up.iloc[train])
+        always = int(goes_up.iloc[train].mean() >= 0.5)  # a "model" that repeats the more common answer
+        check = {
+            'accuracy': round(float(model.score(known.iloc[split:], test_answers)) * 100, 1),
+            'baseline': round(float((test_answers == always).mean()) * 100, 1),
+            'days': len(test_answers),
+        }
+
+        # For the real prediction, learn from every day with a known answer.
+        model = self._new_model().fit(known, goes_up)
+        if len(model.classes_) < 2:
+            return 50.0, check
+        return float(model.predict_proba(features.iloc[-1:])[0][1]) * 100, check
+
+    @staticmethod
+    def _new_model() -> RandomForestClassifier:
+        return RandomForestClassifier(n_estimators=100, min_samples_leaf=5, random_state=42)
+
     def _prepare_features(self, data: pd.DataFrame, indicators: Dict[str, Any]) -> pd.DataFrame:
-        """Prepare features for ML models."""
-        features = pd.DataFrame()
-        
-        # Price features
-        features['price_change_1d'] = data['Close'].pct_change(1)
-        features['price_change_5d'] = data['Close'].pct_change(5)
-        features['price_change_20d'] = data['Close'].pct_change(20)
-        
-        # Technical indicators
-        features['rsi'] = indicators['rsi']
-        features['macd'] = indicators['macd']['macd']
-        features['macd_signal'] = indicators['macd']['signal']
-        features['stoch_k'] = indicators['stochastic']['k']
-        features['stoch_d'] = indicators['stochastic']['d']
-        
-        # Volume features
-        features['volume_ratio'] = indicators['volume_ratio']
-        features['volume_change'] = data['Volume'].pct_change(1)
-        
-        # Moving average features
-        features['price_sma20_ratio'] = data['Close'] / indicators['sma_20']
-        features['price_sma50_ratio'] = data['Close'] / indicators['sma_50']
-        features['price_sma200_ratio'] = data['Close'] / indicators['sma_200']
-        
-        # Volatility
-        features['volatility'] = data['Close'].pct_change().rolling(window=20).std()
-        
-        return features.dropna()
-    
-    async def _train_models(self, features: pd.DataFrame):
-        """Train ML models with historical data."""
-        try:
-            # Create labels (future price direction)
-            labels = (features['price_change_5d'].shift(-1) > 0).astype(int)
-            
-            # Remove last row (no label)
-            X = features.iloc[:-1]
-            y = labels.iloc[:-1]
-            
-            if len(X) < 50:
-                return  # Not enough data
-            
-            # Scale features
-            X_scaled = self.scaler.fit_transform(X)
-            
-            # Train models
-            for name, model in self.ml_models.items():
-                model.fit(X_scaled, y)
-            
-            self.model_trained = True
-            logger.info("ML models trained successfully")
-            
-        except Exception as e:
-            logger.error(f"Error training ML models: {e}")
-    
-    def _predict_with_models(self, features: pd.DataFrame) -> float:
-        """Make prediction with trained ML models."""
-        if not self.model_trained or len(features) == 0:
-            return 50
-        
-        try:
-            # Get latest features
-            latest_features = features.iloc[-1:].values
-            latest_scaled = self.scaler.transform(latest_features)
-            
-            # Ensemble prediction
-            predictions = []
-            for model in self.ml_models.values():
-                pred = model.predict_proba(latest_scaled)[0]
-                predictions.append(pred[1])  # Probability of upward movement
-            
-            avg_prediction = np.mean(predictions)
-            return avg_prediction * 100
-            
-        except Exception as e:
-            logger.error(f"Error in ML prediction: {e}")
-            return 50
-    
+        """One row per day, using only what was known on that day."""
+        close, volume = data['Close'], data['Volume']
+        features = pd.DataFrame({
+            'price_change_1d': close.pct_change(1),
+            'price_change_5d': close.pct_change(5),
+            'price_change_20d': close.pct_change(20),
+            'rsi': indicators['rsi'],
+            'macd': indicators['macd']['macd'] / close,
+            'macd_signal': indicators['macd']['signal'] / close,
+            'stoch_k': indicators['stochastic']['k'],
+            'stoch_d': indicators['stochastic']['d'],
+            'volume_ratio': volume / indicators['volume_sma'],
+            'volume_change': volume.pct_change(1),
+            'price_sma20_ratio': close / indicators['sma_20'],
+            'price_sma50_ratio': close / indicators['sma_50'],
+            'price_sma200_ratio': close / indicators['sma_200'],
+            'volatility': close.pct_change().rolling(window=20).std(),
+        })
+        return features.replace([np.inf, -np.inf], np.nan).dropna()
+
     def _generate_verdict(self, technical_score: float, momentum_score: float, 
                          volume_score: float, sentiment_score: float, 
                          ml_score: float, indicators: Dict[str, Any]) -> Tuple[Verdict, float]:

@@ -1,12 +1,10 @@
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { getApiBase } from "../api.js";
-import { useAuth } from "../context/AuthContext.jsx";
 import { useWebSocket } from "../hooks/useWebSocket.js";
 import "../Dashboard.css";
 
 const IntradayScannerPage = () => {
-  const { user } = useAuth();
   const [stocks, setStocks] = useState([]);
   const [filteredStocks, setFilteredStocks] = useState([]);
   const [marketSummary, setMarketSummary] = useState(null);
@@ -28,7 +26,7 @@ const IntradayScannerPage = () => {
     try {
       setLoading(true);
       const response = await axios.get(`${getApiBase()}/intraday/stocks`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       setStocks(response.data);
       setLastUpdate(new Date());
@@ -43,7 +41,7 @@ const IntradayScannerPage = () => {
   const fetchMarketSummary = useCallback(async () => {
     try {
       const response = await axios.get(`${getApiBase()}/intraday/market-summary`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       setMarketSummary(response.data);
     } catch (error) {
@@ -84,27 +82,6 @@ const IntradayScannerPage = () => {
     setFilteredStocks(filtered);
   };
 
-  const fetchFilteredStocks = useCallback(async () => {
-    try {
-      setLoading(true);
-      const params = new URLSearchParams();
-      if (filters.minVolumeRatio > 1.5) params.append('min_volume_ratio', filters.minVolumeRatio);
-      if (filters.minChangePercent > 1.0) params.append('min_change_percent', filters.minChangePercent);
-      params.append('show_breakouts', filters.showBreakouts);
-      params.append('show_high_volume', filters.showHighVolume);
-
-      const response = await axios.get(`${getApiBase()}/intraday/stocks/filtered?${params}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-      });
-      setFilteredStocks(Array.isArray(response.data) ? response.data : []);
-      setLastUpdate(new Date());
-    } catch (error) {
-      console.error("Error fetching filtered stocks:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters]);
-
   const fetchTabData = useCallback(async () => {
     try {
       setLoading(true);
@@ -128,7 +105,7 @@ const IntradayScannerPage = () => {
       }
 
       const response = await axios.get(endpoint, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       setFilteredStocks(Array.isArray(response.data) ? response.data : []);
       setLastUpdate(new Date());

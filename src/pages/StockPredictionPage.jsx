@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import "../Dashboard.css";
 
 const StockPredictionPage = () => {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const isAuthenticated = token && token.length > 0;
   const [activeTab, setActiveTab] = useState("single");
   const [symbol, setSymbol] = useState("");
@@ -15,7 +15,6 @@ const StockPredictionPage = () => {
   const [marketScan, setMarketScan] = useState([]);
   const [topPicks, setTopPicks] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
   const [batchSymbols, setBatchSymbols] = useState("");
   const [scanFilters, setScanFilters] = useState({
     minConfidence: 70,
@@ -33,7 +32,6 @@ const StockPredictionPage = () => {
     
     try {
       setLoading(true);
-      setError(null);
       const response = await axios.post(
         `${getApiBase()}/prediction/predict/${symbol.toUpperCase()}`,
         {},
@@ -43,10 +41,8 @@ const StockPredictionPage = () => {
         }
       );
       setPrediction(response.data);
-      setError(null);
     } catch (error) {
       console.error("Error predicting stock:", error);
-      setError(error.message || "Error predicting stock");
       if (error.response?.status === 401) {
         alert("Please log in to use prediction features.");
       } else if (error.response?.status === 500) {
@@ -57,7 +53,7 @@ const StockPredictionPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [symbol, timeframe, isAuthenticated]);
+  }, [symbol, timeframe, isAuthenticated, token]);
 
   const predictBatch = useCallback(async () => {
     const symbols = batchSymbols.split(',').map(s => s.trim()).filter(s => s);
@@ -82,7 +78,7 @@ const StockPredictionPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [batchSymbols, timeframe, isAuthenticated]);
+  }, [batchSymbols, timeframe, isAuthenticated, token]);
 
   const scanMarket = useCallback(async () => {
     // Check if user is authenticated
@@ -114,7 +110,7 @@ const StockPredictionPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [scanFilters, isAuthenticated]);
+  }, [scanFilters, isAuthenticated, token]);
 
   const getTopPicks = useCallback(async (category = "all") => {
     // Check if user is authenticated
@@ -140,7 +136,7 @@ const StockPredictionPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, token]);
 
   useEffect(() => {
     if (activeTab === "market-scan") {
@@ -179,14 +175,14 @@ const StockPredictionPage = () => {
     return (
       <div className="dashboard-container">
         <div className="dashboard-header">
-          <h1>AI Stock Prediction Engine</h1>
-          <p>Advanced AI-powered stock analysis with ML predictions and technical indicators</p>
+          <h1>Stock prediction</h1>
+          <p>Technical signals plus a small model that is tested on days it has not seen.</p>
         </div>
         
         <div className="login-prompt-card">
           <div className="login-prompt-content">
             <h2>🔐 Login Required</h2>
-            <p>Please log in to access the AI Stock Prediction Engine features.</p>
+            <p>Please log in to access the Stock prediction features.</p>
             <div className="login-prompt-features">
               <h3>Available Features:</h3>
               <ul>
@@ -215,8 +211,8 @@ const StockPredictionPage = () => {
   return (
     <div className="dashboard-container">
       <div className="dashboard-header">
-        <h1>AI Stock Prediction Engine</h1>
-        <p>Advanced ML-powered stock analysis with accurate verdicts</p>
+        <h1>Stock prediction</h1>
+        <p>Technical signals plus a small model that is tested on days it has not seen. Not investment advice.</p>
       </div>
 
       {/* Tabs */}
@@ -285,7 +281,7 @@ const StockPredictionPage = () => {
                   {prediction.verdict.replace("_", " ")}
                 </div>
                 <div className="confidence-badge" style={{ backgroundColor: getConfidenceColor(prediction.confidence) }}>
-                  {prediction.confidence.toFixed(0)}% Confidence
+                  {prediction.confidence.toFixed(0)}% Signal strength
                 </div>
               </div>
 
@@ -354,8 +350,14 @@ const StockPredictionPage = () => {
                 </div>
 
                 <div className="prediction-card">
-                  <h3>AI Recommendation</h3>
+                  <h3>Recommendation</h3>
                   <p className="recommendation-text">{prediction.recommendation}</p>
+                  {prediction.model_check && (
+                    <p className="muted">
+                      Model check: right on {prediction.model_check.accuracy}% of the last {prediction.model_check.days} days
+                      it had not seen. Always giving the same answer was right on {prediction.model_check.baseline}%.
+                    </p>
+                  )}
                 </div>
               </div>
 

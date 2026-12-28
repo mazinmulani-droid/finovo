@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from secrets import token_urlsafe
 from typing import Annotated
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field
@@ -54,6 +56,14 @@ def login(body: LoginBody, db: Annotated[Session, Depends(get_db)]):
     user = auth_service.authenticate(db, body.email, body.password)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password")
+    return TokenOut(access_token=auth_service.create_access_token(user.id))
+
+
+@router.post("/guest", response_model=TokenOut)
+def guest(db: Annotated[Session, Depends(get_db)]):
+    """A private throw-away account, so visitors can try every page without signing up."""
+    # shortcut: guests are never deleted, add a clean-up once the database is permanent.
+    user = auth_service.register_user(db, f"guest-{uuid4().hex[:12]}@example.com", token_urlsafe(24))
     return TokenOut(access_token=auth_service.create_access_token(user.id))
 
 

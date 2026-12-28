@@ -49,7 +49,7 @@ class NaNSafeJSONResponse(JSONResponse):
             separators=(",", ":"),
         ).encode("utf-8")
 
-from config import get_cors_origin_regex, get_cors_origins  # noqa: E402
+from config import get_cors_origin_regex, get_cors_origins, get_jwt_secret  # noqa: E402
 from database import SessionLocal, init_db  # noqa: E402
 from routes import (  # noqa: E402
     alerts,
@@ -74,6 +74,7 @@ from services.verdict_db_service import migrate_json_verdict_log_if_present  # n
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    get_jwt_secret()  # stop now, not at the first login, if the secret is missing
     init_db()
     db = SessionLocal()
     try:

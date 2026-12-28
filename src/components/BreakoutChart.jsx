@@ -1,9 +1,7 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from "recharts";
 
 const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
-  const chartRef = useRef();
-
   // Prepare chart data
   const chartData = data.map((candle, index) => ({
     time: new Date(candle.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),

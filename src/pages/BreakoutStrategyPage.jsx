@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { getApiBase } from "../api.js";
-import { useAuth } from "../context/AuthContext.jsx";
 import "../Dashboard.css";
 
 const BreakoutStrategyPage = () => {
-  const { user } = useAuth();
   const [strategies, setStrategies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -21,7 +19,7 @@ const BreakoutStrategyPage = () => {
   const fetchStrategies = async () => {
     try {
       const response = await axios.get(`${getApiBase()}/breakout-strategy/strategies`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       setStrategies(response.data);
     } catch (error) {
@@ -34,7 +32,7 @@ const BreakoutStrategyPage = () => {
   const handleStartStrategy = async (strategyId) => {
     try {
       await axios.post(`${getApiBase()}/breakout-strategy/strategies/${strategyId}/start`, {}, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       fetchStrategies();
     } catch (error) {
@@ -46,7 +44,7 @@ const BreakoutStrategyPage = () => {
   const handleStopStrategy = async (strategyId) => {
     try {
       await axios.post(`${getApiBase()}/breakout-strategy/strategies/${strategyId}/stop`, {}, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       fetchStrategies();
     } catch (error) {
@@ -60,7 +58,7 @@ const BreakoutStrategyPage = () => {
     
     try {
       await axios.delete(`${getApiBase()}/breakout-strategy/strategies/${strategyId}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       fetchStrategies();
       if (selectedStrategy?.id === strategyId) {
@@ -77,7 +75,7 @@ const BreakoutStrategyPage = () => {
     
     try {
       await axios.post(`${getApiBase()}/breakout-strategy/trades/${tradeId}/close`, {}, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
       });
       if (selectedStrategy) {
         fetchStrategyDetails(selectedStrategy);
@@ -95,10 +93,10 @@ const BreakoutStrategyPage = () => {
     try {
       const [signalsRes, tradesRes] = await Promise.all([
         axios.get(`${getApiBase()}/breakout-strategy/strategies/${strategy.id}/signals`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
         }),
         axios.get(`${getApiBase()}/breakout-strategy/strategies/${strategy.id}/trades`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
         })
       ]);
       
@@ -399,20 +397,19 @@ const BacktestSection = () => {
     capital: 100000,
     risk_per_trade: 1.5
   });
-  const [backtestResults, setBacktestResults] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const runBacktest = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(
+      await axios.post(
         `${getApiBase()}/breakout-strategy/backtest`,
         {
           ...backtestForm,
           symbols: backtestForm.symbols.split(",").map(s => s.trim().toUpperCase())
         },
         {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
         }
       );
       alert("Backtest started! Results will be available shortly.");
@@ -547,7 +544,7 @@ const CreateStrategyForm = ({ onClose, onSuccess }) => {
           symbols: formData.symbols.split(",").map(s => s.trim().toUpperCase())
         },
         {
-          headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+          headers: { Authorization: `Bearer ${localStorage.getItem("finovo_token")}` }
         }
       );
       onSuccess();

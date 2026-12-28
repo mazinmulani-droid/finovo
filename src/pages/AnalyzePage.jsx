@@ -82,7 +82,7 @@ export default function AnalyzePage() {
         setData(JSON.parse(cached));
         setError(null);
       }
-    } catch {}
+    } catch { /* storage is full or blocked: the page works without the cache */ }
 
     setLoading(true);
     setError(null);
@@ -96,7 +96,7 @@ export default function AnalyzePage() {
         setData(res.data);
         try {
           sessionStorage.setItem(cacheKey, JSON.stringify(res.data));
-        } catch {}
+        } catch { /* storage is full or blocked: the page works without the cache */ }
       }
     } catch (err) {
       const noResponse = err.response == null;

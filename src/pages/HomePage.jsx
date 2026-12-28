@@ -30,7 +30,7 @@ export default function HomePage() {
       setData(res.data);
       try {
         sessionStorage.setItem("finovo_today_cache", JSON.stringify(res.data));
-      } catch {}
+      } catch { /* storage is full or blocked: the page works without the cache */ }
     } catch (e) {
       if (!data) {
         setErr(e.response?.data?.detail || e.message || "Failed to load market overview");
@@ -173,7 +173,7 @@ export default function HomePage() {
               </div>
               <div className="kpi-main">
                 <span className="opp-symbol">
-                  {data?.top_opportunity?.match(/([A-Z0-9.\-]+)\.?$/)?.[1] || "Momentum Pick"}
+                  {data?.top_opportunity?.match(/([A-Z0-9.-]+)\.?$/)?.[1] || "Momentum Pick"}
                 </span>
               </div>
               <p className="kpi-desc">{data?.top_opportunity}</p>
@@ -195,7 +195,7 @@ export default function HomePage() {
               </div>
               <div className="kpi-main">
                 <span className="risk-symbol">
-                  {data?.top_risk?.match(/([A-Z0-9.\-]+)\.?$/)?.[1] || "Volatility Watch"}
+                  {data?.top_risk?.match(/([A-Z0-9.-]+)\.?$/)?.[1] || "Volatility Watch"}
                 </span>
               </div>
               <p className="kpi-desc">{data?.top_risk}</p>

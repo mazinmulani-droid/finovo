@@ -12,6 +12,19 @@ from services.stock_prediction_engine import prediction_engine, PredictionResult
 
 router = APIRouter(prefix="/prediction", tags=["stock-prediction"])
 
+# Large companies from the Nifty 50 index
+NIFTY50_SYMBOLS = [
+    'RELIANCE', 'TCS', 'HDFCBANK', 'ICICIBANK', 'BHARTIARTL',
+    'INFY', 'KOTAKBANK', 'HINDUNILVR', 'ITC', 'SBIN',
+    'LT', 'M&M', 'SUNPHARMA', 'TITAN', 'MARUTI',
+    'NTPC', 'POWERGRID', 'ONGC', 'COALINDIA', 'BPCL',
+    'GAIL', 'TATASTEEL', 'TECHM', 'GRASIM', 'SHREECEM',
+    'JSWSTEEL', 'HINDALCO', 'DIVISLAB', 'DRREDDY', 'ADANIPORTS',
+    'ULTRACEMCO', 'BAJFINANCE', 'HDFCLIFE', 'HEROMOTOCO', 'NESTLEIND',
+    'CIPLA', 'BRITANNIA', 'UPL', 'EICHERMOT', 'APOLLOHOSP',
+    'TATAMOTORS', 'WIPRO', 'HDFC', 'INDUSINDBK', 'SBILIFE'
+]
+
 
 class PredictionResponse(BaseModel):
     symbol: str
@@ -32,6 +45,23 @@ class PredictionResponse(BaseModel):
     opportunities: List[str]
     prediction_date: str
     recommendation: str
+    ml_score: float
+    model_check: Optional[Dict[str, float]] = None
+
+
+def _latest(value: Any) -> Any:
+    """Indicators are whole columns, or groups of columns such as MACD. The page needs the newest number."""
+    if isinstance(value, dict):
+        value = next(iter(value.values()))
+    return float(value.iloc[-1]) if hasattr(value, 'iloc') else value
+
+
+def _to_response(result: PredictionResult) -> PredictionResponse:
+    fields = {**vars(result)}
+    fields['verdict'] = result.verdict.value
+    fields['key_indicators'] = {key: _latest(value) for key, value in result.key_indicators.items()}
+    fields['prediction_date'] = result.prediction_date.isoformat()
+    return PredictionResponse(**fields, recommendation=_generate_recommendation(result))
 
 
 class BatchPredictionRequest(BaseModel):
@@ -52,37 +82,7 @@ async def predict_stock(
         # Generate prediction
         result = await prediction_engine.predict_stock(symbol, timeframe)
         
-        # Convert pandas Series to regular Python types for serialization
-        serializable_indicators = {}
-        for key, value in result.key_indicators.items():
-            if hasattr(value, 'iloc'):  # Check if it's a pandas Series
-                serializable_indicators[key] = float(value.iloc[-1]) if len(value) > 0 else None
-            elif hasattr(value, '__iter__') and not isinstance(value, str):
-                serializable_indicators[key] = list(value)
-            else:
-                serializable_indicators[key] = value
-        
-        # Format response
-        response = PredictionResponse(
-            symbol=result.symbol,
-            current_price=result.current_price,
-            verdict=result.verdict.value,
-            confidence=result.confidence,
-            target_price=result.target_price,
-            stop_loss=result.stop_loss,
-            risk_reward_ratio=result.risk_reward_ratio,
-            time_horizon=result.time_horizon,
-            technical_score=result.technical_score,
-            momentum_score=result.momentum_score,
-            volume_score=result.volume_score,
-            sentiment_score=result.sentiment_score,
-            overall_score=result.overall_score,
-            key_indicators=serializable_indicators,
-            risk_factors=result.risk_factors,
-            opportunities=result.opportunities,
-            prediction_date=result.prediction_date.isoformat(),
-            recommendation=_generate_recommendation(result)
-        )
+        response = _to_response(result)
         
         return response
         
@@ -98,44 +98,12 @@ async def predict_batch_stocks(
     """Generate predictions for multiple stocks."""
     try:
         predictions = []
-        print(f"DEBUG: Batch prediction request received: symbols={request.symbols}, timeframe={request.timeframe}")
         
         for symbol in request.symbols:
             try:
-                print(f"DEBUG: Processing symbol: {symbol}")
                 result = await prediction_engine.predict_stock(symbol.upper().strip(), request.timeframe)
-                print(f"DEBUG: Successfully predicted {symbol}")
                 
-                # Convert pandas Series to regular Python types for serialization
-                serializable_indicators = {}
-                for key, value in result.key_indicators.items():
-                    if hasattr(value, 'iloc'):  # Check if it's a pandas Series
-                        serializable_indicators[key] = float(value.iloc[-1]) if len(value) > 0 else None
-                    elif hasattr(value, '__iter__') and not isinstance(value, str):
-                        serializable_indicators[key] = list(value)
-                    else:
-                        serializable_indicators[key] = value
-                
-                response = PredictionResponse(
-                    symbol=result.symbol,
-                    current_price=result.current_price,
-                    verdict=result.verdict.value,
-                    confidence=result.confidence,
-                    target_price=result.target_price,
-                    stop_loss=result.stop_loss,
-                    risk_reward_ratio=result.risk_reward_ratio,
-                    time_horizon=result.time_horizon,
-                    technical_score=result.technical_score,
-                    momentum_score=result.momentum_score,
-                    volume_score=result.volume_score,
-                    sentiment_score=result.sentiment_score,
-                    overall_score=result.overall_score,
-                    key_indicators=serializable_indicators,
-                    risk_factors=result.risk_factors,
-                    opportunities=result.opportunities,
-                    prediction_date=result.prediction_date.isoformat(),
-                    recommendation=_generate_recommendation(result)
-                )
+                response = _to_response(result)
                 
                 predictions.append(response)
                 
@@ -160,22 +128,9 @@ async def market_scan(
 ):
     """Scan market for stocks with strong predictions."""
     try:
-        # Nifty 50 symbols for scanning
-        nifty50_symbols = [
-            'RELIANCE', 'TCS', 'HDFCBANK', 'ICICIBANK', 'BHARTIARTL',
-            'INFY', 'KOTAKBANK', 'HINDUNILVR', 'ITC', 'SBIN',
-            'LT', 'M&M', 'SUNPHARMA', 'TITAN', 'MARUTI',
-            'NTPC', 'POWERGRID', 'ONGC', 'COALINDIA', 'BPCL',
-            'GAIL', 'TATASTEEL', 'TECHM', 'GRASIM', 'SHREECEM',
-            'JSWSTEEL', 'HINDALCO', 'DIVISLAB', 'DRREDDY', 'ADANIPORTS',
-            'ULTRACEMCO', 'BAJFINANCE', 'HDFCLIFE', 'HEROMOTOCO', 'NESTLEIND',
-            'CIPLA', 'BRITANNIA', 'UPL', 'EICHERMOT', 'APOLLOHOSP',
-            'TATAMOTORS', 'WIPRO', 'HDFC', 'INDUSINDBK', 'SBILIFE'
-        ]
-        
         predictions = []
         
-        for symbol in nifty50_symbols:
+        for symbol in NIFTY50_SYMBOLS:
             try:
                 result = await prediction_engine.predict_stock(symbol, "1D")
                 
@@ -186,36 +141,7 @@ async def market_scan(
                 if verdict_filter and result.verdict.value != verdict_filter:
                     continue
                 
-                # Convert pandas Series to regular Python types for serialization
-                serializable_indicators = {}
-                for key, value in result.key_indicators.items():
-                    if hasattr(value, 'iloc'):  # Check if it's a pandas Series
-                        serializable_indicators[key] = float(value.iloc[-1]) if len(value) > 0 else None
-                    elif hasattr(value, '__iter__') and not isinstance(value, str):
-                        serializable_indicators[key] = list(value)
-                    else:
-                        serializable_indicators[key] = value
-                
-                response = PredictionResponse(
-                    symbol=result.symbol,
-                    current_price=result.current_price,
-                    verdict=result.verdict.value,
-                    confidence=result.confidence,
-                    target_price=result.target_price,
-                    stop_loss=result.stop_loss,
-                    risk_reward_ratio=result.risk_reward_ratio,
-                    time_horizon=result.time_horizon,
-                    technical_score=result.technical_score,
-                    momentum_score=result.momentum_score,
-                    volume_score=result.volume_score,
-                    sentiment_score=result.sentiment_score,
-                    overall_score=result.overall_score,
-                    key_indicators=serializable_indicators,
-                    risk_factors=result.risk_factors,
-                    opportunities=result.opportunities,
-                    prediction_date=result.prediction_date.isoformat(),
-                    recommendation=_generate_recommendation(result)
-                )
+                response = _to_response(result)
                 
                 predictions.append(response)
                 
@@ -239,54 +165,13 @@ async def get_top_picks(
 ):
     """Get top stock picks based on different strategies."""
     try:
-        nifty50_symbols = [
-            'RELIANCE', 'TCS', 'HDFCBANK', 'ICICIBANK', 'BHARTIARTL',
-            'INFY', 'KOTAKBANK', 'HINDUNILVR', 'ITC', 'SBIN',
-            'LT', 'M&M', 'SUNPHARMA', 'TITAN', 'MARUTI',
-            'NTPC', 'POWERGRID', 'ONGC', 'COALINDIA', 'BPCL',
-            'GAIL', 'TATASTEEL', 'TECHM', 'GRASIM', 'SHREECEM',
-            'JSWSTEEL', 'HINDALCO', 'DIVISLAB', 'DRREDDY', 'ADANIPORTS',
-            'ULTRACEMCO', 'BAJFINANCE', 'HDFCLIFE', 'HEROMOTOCO', 'NESTLEIND',
-            'CIPLA', 'BRITANNIA', 'UPL', 'EICHERMOT', 'APOLLOHOSP',
-            'TATAMOTORS', 'WIPRO', 'HDFC', 'INDUSINDBK', 'SBILIFE'
-        ]
-        
         predictions = []
         
-        for symbol in nifty50_symbols:
+        for symbol in NIFTY50_SYMBOLS:
             try:
                 result = await prediction_engine.predict_stock(symbol, "1W")
                 
-                # Convert pandas Series to regular Python types for serialization
-                serializable_indicators = {}
-                for key, value in result.key_indicators.items():
-                    if hasattr(value, 'iloc'):  # Check if it's a pandas Series
-                        serializable_indicators[key] = float(value.iloc[-1]) if len(value) > 0 else None
-                    elif hasattr(value, '__iter__') and not isinstance(value, str):
-                        serializable_indicators[key] = list(value)
-                    else:
-                        serializable_indicators[key] = value
-                
-                response = PredictionResponse(
-                    symbol=result.symbol,
-                    current_price=result.current_price,
-                    verdict=result.verdict.value,
-                    confidence=result.confidence,
-                    target_price=result.target_price,
-                    stop_loss=result.stop_loss,
-                    risk_reward_ratio=result.risk_reward_ratio,
-                    time_horizon=result.time_horizon,
-                    technical_score=result.technical_score,
-                    momentum_score=result.momentum_score,
-                    volume_score=result.volume_score,
-                    sentiment_score=result.sentiment_score,
-                    overall_score=result.overall_score,
-                    key_indicators=serializable_indicators,
-                    risk_factors=result.risk_factors,
-                    opportunities=result.opportunities,
-                    prediction_date=result.prediction_date.isoformat(),
-                    recommendation=_generate_recommendation(result)
-                )
+                response = _to_response(result)
                 
                 predictions.append(response)
                 

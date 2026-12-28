@@ -54,13 +54,10 @@ export function AuthProvider({ children }) {
     if (token) {
       refreshMe();
     } else if (!localStorage.getItem("finovo_logged_out")) {
-      // Automatically log in with pre-configured credentials
+      // First visit: get a private guest account
       const base = getApiBase();
       axios
-        .post(`${base}/auth/login`, {
-          email: "mazin@finovo.com",
-          password: "password123",
-        })
+        .post(`${base}/auth/guest`)
         .then((res) => {
           if (res.data?.access_token) {
             setToken(res.data.access_token);
@@ -85,6 +82,7 @@ export function AuthProvider({ children }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth outside AuthProvider");

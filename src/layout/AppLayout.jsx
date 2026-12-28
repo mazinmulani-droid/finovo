@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export default function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
 
   return (
     <div className="app-shell">
@@ -72,7 +72,8 @@ export default function AppLayout() {
         </div>
       </nav>
       <main className="main-area">
-        <Outlet />
+        {/* A new login starts the page again, so it loads that user's data */}
+        <Outlet key={token} />
       </main>
     </div>
   );

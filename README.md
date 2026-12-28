@@ -20,7 +20,7 @@ A comprehensive stock market analysis platform with AI-powered insights, technic
 ### Advanced Strategies
 - **Breakout Strategy**: Automated breakout detection with configurable parameters
 - **Intraday Scanner**: Real-time scanning for trading opportunities
-- **Stock Prediction**: ML-based price prediction engine
+- **Stock Prediction**: technical score plus a Random Forest, checked on days it has not seen
 - **Backtesting**: Test strategies against historical data
 
 ### Core Prediction Features
@@ -35,7 +35,7 @@ A comprehensive stock market analysis platform with AI-powered insights, technic
 - **Momentum Analysis**: Price momentum, volume momentum, trend strength
 - **Sentiment Analysis**: Market sentiment indicators and news sentiment
 - **Risk Assessment**: Stop-loss levels, target prices, risk/reward ratios
-- **Confidence Scoring**: AI-generated confidence levels for each prediction
+- **Signal Strength**: calculated from the score, not a probability
 
 ### User Features
 - **Portfolio Management**: Track holdings, performance, and P&L
@@ -51,7 +51,7 @@ A comprehensive stock market analysis platform with AI-powered insights, technic
 - **Database**: SQLite with SQLAlchemy ORM
 - **Authentication**: JWT (JSON Web Tokens) with bcrypt password hashing
 - **Data Processing**: Pandas, NumPy for data manipulation
-- **ML Models**: Custom ensemble prediction engine
+- **ML Model**: Random Forest with a time-ordered test and a baseline
 - **API Documentation**: Automatic OpenAPI/Swagger documentation
 
 ### Frontend Stack

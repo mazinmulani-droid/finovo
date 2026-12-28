@@ -134,6 +134,5 @@ def get_jwt_secret() -> str:
     if s:
         return s
     if is_production() or is_render_deployment():
-        # Render without JWT_SECRET is insecure — still allow boot with warning
-        return os.getenv("RENDER", "change-me-set-jwt-secret")
+        raise RuntimeError("Set JWT_SECRET. Without it anyone could make a valid login token.")
     return "dev-only-insecure-jwt-secret"
