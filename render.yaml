@@ -1,7 +1,6 @@
-# Optional Render Blueprint — Dashboard → New + → Blueprint → connect this repo.
-# Optional, add in the service → Environment: GEMINI_API_KEY, NEWSDATA_API_KEY, CORS_ORIGINS.
+# Render Blueprint: the API and the website, both on the free plan.
+# Optional, add in finovo-api → Environment: GEMINI_API_KEY, NEWSDATA_API_KEY.
 # Accounts are kept in SQLite, which a free Render server loses on restart. Set DATABASE_URL to keep them.
-# Add SKIP_GEMINI_SENTIMENT / ANALYSIS_CACHE_TTL there if you want (optional).
 
 services:
   - type: web
@@ -18,3 +17,20 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
+      - key: CORS_ORIGINS
+        value: https://finovo-web.onrender.com
+      - key: CORS_VERCEL_REGEX
+        value: "0"
+
+  - type: web
+    name: finovo-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://finovo-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
