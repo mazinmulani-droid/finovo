@@ -149,7 +149,7 @@ const IntradayScannerPage = () => {
   };
 
   const getChangeColor = (change) => {
-    if (change > 0) return '#10b981';
+    if (change > 0) return '#4ebe96';
     if (change < 0) return '#ef4444';
     return '#6b7280';
   };

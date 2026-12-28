@@ -19,9 +19,9 @@
   border-radius: 12px;
   background: linear-gradient(
     90deg,
-    #1e293b 0%,
-    #334155 50%,
-    #1e293b 100%
+    #191919 0%,
+    #2b2b2b 50%,
+    #191919 100%
   );
   background-size: 200% 100%;
   animation: sk-shimmer 1.2s ease-in-out infinite;

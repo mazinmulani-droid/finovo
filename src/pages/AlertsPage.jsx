@@ -240,7 +240,7 @@ export default function AlertsPage() {
                       <td>{ALERT_TYPE_LABELS[r.alert_type] || r.alert_type}</td>
                       <td>
                         {threshVal !== "—" ? (
-                          <span className="ticker-badge" style={{ background: "rgba(56, 189, 248, 0.1)", color: "#38bdf8" }}>
+                          <span className="ticker-badge" style={{ background: "rgba(71, 159, 250, 0.1)", color: "#479ffa" }}>
                             {threshVal}
                           </span>
                         ) : (

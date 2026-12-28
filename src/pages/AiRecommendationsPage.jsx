@@ -31,11 +31,11 @@ const HORIZON_ICONS = {
 const HORIZON_COLORS = {
   "1 Month": "#f59e0b",
   "2 Months": "#f97316",
-  "3 Months": "#6366f1",
+  "3 Months": "#479ffa",
   "4 Months": "#8b5cf6",
   "5 Months": "#06b6d4",
-  "6 Months": "#10b981",
-  "12 Months": "#3b82f6",
+  "6 Months": "#4ebe96",
+  "12 Months": "#2f7fd6",
   "50% Return Picks": "#ef4444",
   "Deep Value (Near All-Time Low)": "#14b8a6",
 };
@@ -233,7 +233,7 @@ export default function AiRecommendationsPage() {
         <section className="recommendations-results">
           {filteredHorizons.map((horizon) => {
             if (!grouped[horizon] || grouped[horizon].length === 0) return null;
-            const color = HORIZON_COLORS[horizon] || "#6366f1";
+            const color = HORIZON_COLORS[horizon] || "#479ffa";
             const icon = HORIZON_ICONS[horizon] || "📌";
             return (
               <div key={horizon} className="horizon-group">
@@ -260,16 +260,16 @@ export default function AiRecommendationsPage() {
           margin-bottom: 2rem; gap: 1rem;
         }
         .generate-btn {
-          background: linear-gradient(135deg, #6366f1, #a855f7);
+          background: linear-gradient(135deg, #479ffa, #a855f7);
           color: white; border: none; padding: 1rem 2.5rem;
           font-size: 1.15rem; font-weight: 700; border-radius: 12px;
           cursor: pointer; transition: all 0.3s;
-          box-shadow: 0 4px 20px rgba(99, 102, 241, 0.5);
+          box-shadow: 0 4px 20px rgba(71, 159, 250, 0.5);
           display: flex; align-items: center; gap: 0.75rem;
         }
         .generate-btn:hover:not(:disabled) {
           transform: translateY(-3px);
-          box-shadow: 0 8px 30px rgba(99, 102, 241, 0.7);
+          box-shadow: 0 8px 30px rgba(71, 159, 250, 0.7);
         }
         .generate-btn:disabled { background: #4b5563; box-shadow: none; cursor: not-allowed; opacity: 0.7; }
         .spinner {
@@ -290,9 +290,9 @@ export default function AiRecommendationsPage() {
           cursor: pointer; font-size: 0.875rem; font-weight: 500;
           transition: all 0.2s;
         }
-        .filter-tab:hover { background: rgba(99, 102, 241, 0.2); color: #e5e7eb; }
+        .filter-tab:hover { background: rgba(71, 159, 250, 0.2); color: #e5e7eb; }
         .filter-tab.active {
-          background: linear-gradient(135deg, #6366f1, #a855f7);
+          background: linear-gradient(135deg, #479ffa, #a855f7);
           color: white; border-color: transparent;
         }
 
@@ -328,8 +328,8 @@ export default function AiRecommendationsPage() {
           padding: 1.5rem; transition: all 0.3s;
         }
         .recommendation-card:hover {
-          transform: translateY(-5px); border-color: #6366f1;
-          box-shadow: 0 8px 30px rgba(99, 102, 241, 0.15);
+          transform: translateY(-5px); border-color: #479ffa;
+          box-shadow: 0 8px 30px rgba(71, 159, 250, 0.15);
         }
         .card-header {
           display: flex; justify-content: space-between;
@@ -342,23 +342,23 @@ export default function AiRecommendationsPage() {
           padding: 0.25rem 0.75rem; border-radius: 9999px;
           font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
         }
-        .risk-low { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .risk-low { background: rgba(78, 190, 150, 0.2); color: #4ebe96; }
         .risk-medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
         .risk-high { background: rgba(239, 68, 68, 0.2); color: #f87171; }
         .return-badge {
           padding: 0.25rem 0.75rem; border-radius: 9999px;
           font-size: 0.75rem; font-weight: 700;
-          background: rgba(16, 185, 129, 0.2); color: #34d399;
+          background: rgba(78, 190, 150, 0.2); color: #4ebe96;
         }
         .price-grid {
           display: grid; grid-template-columns: repeat(3, 1fr);
           gap: 1rem; margin-bottom: 1.5rem; padding: 1rem;
-          background: rgba(17, 24, 39, 0.5); border-radius: 10px;
+          background: rgba(19, 19, 19, 0.5); border-radius: 10px;
         }
         .price-item { display: flex; flex-direction: column; }
         .price-item .label { font-size: 0.7rem; color: #9ca3af; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; }
         .price-item .value { font-size: 1.1rem; font-weight: 600; color: #f3f4f6; }
-        .price-item.target .value { color: #34d399; }
+        .price-item.target .value { color: #4ebe96; }
         .price-item.stop-loss .value { color: #f87171; }
         .catalysts h4 { font-size: 0.85rem; color: #d1d5db; margin-top: 0; margin-bottom: 0.75rem; }
         .catalysts ul { margin: 0; padding-left: 1.25rem; font-size: 0.85rem; color: #9ca3af; }

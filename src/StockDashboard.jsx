@@ -25,9 +25,9 @@ const COLORS = {
   "Debt/Equity": "#facc15",
   "Dividend Yield (%)": "#a78bfa",
   "Market Cap (Cr)": "#f472b6",
-  "Current Price": "#34d399",
+  "Current Price": "#4ebe96",
   "P/B": "#fb923c",
-  "Book Value": "#38bdf8",
+  "Book Value": "#479ffa",
   "Profit (Cr)": "#22d3ee",
   "Revenue (Cr)": "#fde047",
   "Promoter Holding (%)": "#f59e0b",
@@ -79,7 +79,7 @@ export default function StockDashboard({ data }) {
   } = data;
 
   const reasonText = strategy_reason || "";
-  const getColor = (label) => COLORS[label] || "#94a3b8";
+  const getColor = (label) => COLORS[label] || "#a0a6ac";
 
   const barData = useMemo(
     () =>
@@ -338,7 +338,7 @@ export default function StockDashboard({ data }) {
       {tab === "fundamentals" && (
         <section className="tab-panel" role="tabpanel">
           <div className="metrics-grid metrics-grid-advanced">
-            <div className="metric-disclaimer" style={{ gridColumn: "1 / -1", fontSize: "0.85rem", color: "#94a3b8", marginBottom: "8px" }}>
+            <div className="metric-disclaimer" style={{ gridColumn: "1 / -1", fontSize: "0.85rem", color: "#a0a6ac", marginBottom: "8px" }}>
               Note: Some fundamental metrics (like P/E, EPS, ROE) may appear as N/A due to Yahoo Finance API restrictions on cloud hosting.
             </div>
             {Object.entries(ratios)
@@ -348,7 +348,7 @@ export default function StockDashboard({ data }) {
                   key={index}
                   className="metric-card metric-card-advanced"
                   style={{
-                    background: `linear-gradient(145deg, ${getColor(label)}55 0%, #1e293b 100%)`,
+                    background: `linear-gradient(145deg, ${getColor(label)}55 0%, #191919 100%)`,
                   }}
                 >
                   <h3>{label}</h3>
@@ -361,20 +361,20 @@ export default function StockDashboard({ data }) {
             <div className="chart-wrap">
               <ResponsiveContainer width="100%" height={360}>
                 <BarChart data={barData} margin={{ top: 20, bottom: 60 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#2b2b2b" />
                   <XAxis
                     dataKey="metric"
-                    stroke="#94a3b8"
+                    stroke="#a0a6ac"
                     tick={{ fontSize: 11 }}
                     angle={-28}
                     textAnchor="end"
                     height={70}
                   />
-                  <YAxis stroke="#94a3b8" />
+                  <YAxis stroke="#a0a6ac" />
                   <Tooltip
                     contentStyle={{
-                      background: "#1e293b",
-                      border: "1px solid #334155",
+                      background: "#191919",
+                      border: "1px solid #2b2b2b",
                       borderRadius: 8,
                     }}
                   />
@@ -382,7 +382,7 @@ export default function StockDashboard({ data }) {
                     <LabelList
                       dataKey="value"
                       position="top"
-                      fill="#f8fafc"
+                      fill="#ffffff"
                       fontSize={11}
                     />
                     {barData.map((entry, index) => (
@@ -533,20 +533,20 @@ export default function StockDashboard({ data }) {
                   }))}
                   margin={{ top: 8, right: 12, left: 0, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                  <XAxis dataKey="t" stroke="#94a3b8" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#94a3b8" domain={["auto", "auto"]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#2b2b2b" />
+                  <XAxis dataKey="t" stroke="#a0a6ac" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#a0a6ac" domain={["auto", "auto"]} />
                   <Tooltip
                     contentStyle={{
-                      background: "#1e293b",
-                      border: "1px solid #334155",
+                      background: "#191919",
+                      border: "1px solid #2b2b2b",
                       borderRadius: 8,
                     }}
                   />
                   <Line
                     type="monotone"
                     dataKey="score"
-                    stroke="#38bdf8"
+                    stroke="#479ffa"
                     strokeWidth={2}
                     dot={{ r: 3 }}
                     connectNulls

@@ -148,8 +148,8 @@ const StockPredictionPage = () => {
 
   const getVerdictColor = (verdict) => {
     switch (verdict) {
-      case "STRONG_BUY": return "#10b981";
-      case "BUY": return "#34d399";
+      case "STRONG_BUY": return "#4ebe96";
+      case "BUY": return "#4ebe96";
       case "HOLD": return "#6b7280";
       case "SELL": return "#f87171";
       case "STRONG_SELL": return "#ef4444";
@@ -158,8 +158,8 @@ const StockPredictionPage = () => {
   };
 
   const getConfidenceColor = (confidence) => {
-    if (confidence >= 85) return "#10b981";
-    if (confidence >= 75) return "#34d399";
+    if (confidence >= 85) return "#4ebe96";
+    if (confidence >= 75) return "#4ebe96";
     if (confidence >= 65) return "#f59e0b";
     return "#ef4444";
   };
@@ -297,7 +297,7 @@ const StockPredictionPage = () => {
                     </div>
                     <div className="price-row">
                       <span>Target Price:</span>
-                      <strong style={{ color: "#10b981" }}>{formatPrice(prediction.target_price)}</strong>
+                      <strong style={{ color: "#4ebe96" }}>{formatPrice(prediction.target_price)}</strong>
                     </div>
                     <div className="price-row">
                       <span>Stop Loss:</span>
@@ -471,7 +471,7 @@ const StockPredictionPage = () => {
                           </span>
                         </td>
                         <td>{formatPrice(pred.current_price)}</td>
-                        <td style={{ color: "#10b981" }}>{formatPrice(pred.target_price)}</td>
+                        <td style={{ color: "#4ebe96" }}>{formatPrice(pred.target_price)}</td>
                         <td style={{ color: "#ef4444" }}>{formatPrice(pred.stop_loss)}</td>
                         <td>{pred.risk_reward_ratio.toFixed(2)}</td>
                         <td>{formatScore(pred.overall_score)}</td>
@@ -549,7 +549,7 @@ const StockPredictionPage = () => {
                           </span>
                         </td>
                         <td>{formatPrice(stock.current_price)}</td>
-                        <td style={{ color: "#10b981" }}>{formatPrice(stock.target_price)}</td>
+                        <td style={{ color: "#4ebe96" }}>{formatPrice(stock.target_price)}</td>
                         <td>{formatScore(stock.overall_score)}</td>
                         <td className="insights-cell">
                           <div className="insight-tags">

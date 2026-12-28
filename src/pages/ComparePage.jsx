@@ -136,7 +136,7 @@ export default function ComparePage() {
             <div className="card compare-stock-card">
               <div className="mwc-top" style={{ marginBottom: "1rem" }}>
                 <div>
-                  <h2 style={{ margin: "0 0 0.25rem 0", color: "#f8fafc" }}>{data.a.symbol}</h2>
+                  <h2 style={{ margin: "0 0 0.25rem 0", color: "#ffffff" }}>{data.a.symbol}</h2>
                   <span className="muted">{data.a.company}</span>
                 </div>
                 <span className="mwc-verdict v-bull">{data.a.strategy_type || "Neutral"}</span>
@@ -178,7 +178,7 @@ export default function ComparePage() {
               <button
                 type="button"
                 className="btn-add-stock"
-                style={{ width: "100%", marginTop: "1.25rem", background: "rgba(56, 189, 248, 0.15)", border: "1px solid var(--accent)" }}
+                style={{ width: "100%", marginTop: "1.25rem", background: "rgba(71, 159, 250, 0.15)", border: "1px solid var(--accent)" }}
                 onClick={() => nav(`/analyze?stock=${data.a.symbol}`)}
               >
                 Open Full Analysis for {data.a.symbol} &rarr;
@@ -189,7 +189,7 @@ export default function ComparePage() {
             <div className="card compare-stock-card">
               <div className="mwc-top" style={{ marginBottom: "1rem" }}>
                 <div>
-                  <h2 style={{ margin: "0 0 0.25rem 0", color: "#f8fafc" }}>{data.b.symbol}</h2>
+                  <h2 style={{ margin: "0 0 0.25rem 0", color: "#ffffff" }}>{data.b.symbol}</h2>
                   <span className="muted">{data.b.company}</span>
                 </div>
                 <span className="mwc-verdict v-bull">{data.b.strategy_type || "Neutral"}</span>
@@ -231,7 +231,7 @@ export default function ComparePage() {
               <button
                 type="button"
                 className="btn-add-stock"
-                style={{ width: "100%", marginTop: "1.25rem", background: "rgba(56, 189, 248, 0.15)", border: "1px solid var(--accent)" }}
+                style={{ width: "100%", marginTop: "1.25rem", background: "rgba(71, 159, 250, 0.15)", border: "1px solid var(--accent)" }}
                 onClick={() => nav(`/analyze?stock=${data.b.symbol}`)}
               >
                 Open Full Analysis for {data.b.symbol} &rarr;

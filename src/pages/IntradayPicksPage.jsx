@@ -27,7 +27,7 @@ export default function IntradayPicksPage() {
   };
 
   const getConfidenceColor = (c) => {
-    if (c >= 85) return "#10b981";
+    if (c >= 85) return "#4ebe96";
     if (c >= 75) return "#f59e0b";
     return "#ef4444";
   };
@@ -78,7 +78,7 @@ export default function IntradayPicksPage() {
               <span className="istat-lbl">Picks</span>
             </div>
             <div className="istat">
-              <span className="istat-val" style={{color:"#10b981"}}>
+              <span className="istat-val" style={{color:"#4ebe96"}}>
                 {picks.filter(p => (p.Confidence || 0) >= 80).length}
               </span>
               <span className="istat-lbl">High Confidence</span>
@@ -90,7 +90,7 @@ export default function IntradayPicksPage() {
               <span className="istat-lbl">Long / Short</span>
             </div>
             <div className="istat">
-              <span className="istat-val" style={{color:"#6366f1"}}>
+              <span className="istat-val" style={{color:"#479ffa"}}>
                 {picks.length > 0 ? (picks.reduce((s, p) => s + (p.Expected_Return_Pct || 0), 0) / picks.length).toFixed(1) : 0}%
               </span>
               <span className="istat-lbl">Avg Return</span>
@@ -231,7 +231,7 @@ export default function IntradayPicksPage() {
           background: rgba(31, 41, 55, 0.7); backdrop-filter: blur(12px);
           border: 1px solid rgba(75, 85, 99, 0.4); border-radius: 16px;
           padding: 1.5rem; transition: all 0.3s;
-          border-left: 4px solid #10b981;
+          border-left: 4px solid #4ebe96;
         }
         .intraday-card.short-card { border-left-color: #ef4444; }
         .intraday-card:hover {
@@ -247,11 +247,11 @@ export default function IntradayPicksPage() {
         .trade-badge {
           padding: 0.2rem 0.7rem; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
         }
-        .trade-badge.long { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .trade-badge.long { background: rgba(78, 190, 150, 0.2); color: #4ebe96; }
         .trade-badge.short { background: rgba(239, 68, 68, 0.2); color: #f87171; }
         .signal-badge {
           padding: 0.2rem 0.6rem; border-radius: 6px; font-size: 0.7rem;
-          background: rgba(99, 102, 241, 0.15); color: #a5b4fc; font-weight: 500;
+          background: rgba(71, 159, 250, 0.15); color: #a5b4fc; font-weight: 500;
         }
 
         .confidence-section { margin-bottom: 1rem; }
@@ -261,22 +261,22 @@ export default function IntradayPicksPage() {
 
         .price-levels {
           display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;
-          padding: 0.75rem; background: rgba(17, 24, 39, 0.5); border-radius: 10px;
+          padding: 0.75rem; background: rgba(19, 19, 19, 0.5); border-radius: 10px;
           margin-bottom: 0.75rem;
         }
         .plevel { display: flex; flex-direction: column; }
         .plevel-lbl { font-size: 0.65rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
         .plevel-val { font-size: 0.95rem; font-weight: 600; color: #e5e7eb; }
-        .plevel.target .plevel-val { color: #34d399; }
+        .plevel.target .plevel-val { color: #4ebe96; }
         .plevel.target2 .plevel-val { color: #6ee7b7; }
         .plevel.sl .plevel-val { color: #f87171; }
 
         .return-row {
           display: flex; justify-content: space-between; align-items: center;
-          padding: 0.6rem 0.75rem; background: rgba(16, 185, 129, 0.08);
+          padding: 0.6rem 0.75rem; background: rgba(78, 190, 150, 0.08);
           border-radius: 8px; margin-bottom: 0.75rem; font-size: 0.85rem; color: #9ca3af;
         }
-        .return-pct { font-size: 1.1rem; font-weight: 700; color: #34d399; }
+        .return-pct { font-size: 1.1rem; font-weight: 700; color: #4ebe96; }
 
         .reasoning h4 { font-size: 0.8rem; color: #d1d5db; margin: 0 0 0.5rem; }
         .reasoning ul { margin: 0; padding-left: 1.1rem; font-size: 0.8rem; color: #9ca3af; }
@@ -287,7 +287,7 @@ export default function IntradayPicksPage() {
           padding: 0.2rem 0.6rem; border-radius: 9999px;
           font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
         }
-        .risk-low { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .risk-low { background: rgba(78, 190, 150, 0.2); color: #4ebe96; }
         .risk-medium { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
         .risk-high { background: rgba(239, 68, 68, 0.2); color: #f87171; }
 

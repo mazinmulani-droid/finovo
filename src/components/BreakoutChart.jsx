@@ -23,18 +23,18 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
       const data = payload[0].payload;
       return (
         <div className="custom-tooltip" style={{
-          backgroundColor: '#1e293b',
-          border: '1px solid #334155',
+          backgroundColor: '#191919',
+          border: '1px solid #2b2b2b',
           borderRadius: '8px',
           padding: '12px',
-          color: '#f8fafc'
+          color: '#ffffff'
         }}>
           <p style={{ margin: '0 0 8px 0', fontWeight: 'bold' }}>{`Time: ${label}`}</p>
-          <p style={{ margin: '4px 0', color: '#10b981' }}>{`Open: ₹${data.open.toFixed(2)}`}</p>
+          <p style={{ margin: '4px 0', color: '#4ebe96' }}>{`Open: ₹${data.open.toFixed(2)}`}</p>
           <p style={{ margin: '4px 0', color: '#ef4444' }}>{`High: ₹${data.high.toFixed(2)}`}</p>
-          <p style={{ margin: '4px 0', color: '#3b82f6' }}>{`Low: ₹${data.low.toFixed(2)}`}</p>
+          <p style={{ margin: '4px 0', color: '#2f7fd6' }}>{`Low: ₹${data.low.toFixed(2)}`}</p>
           <p style={{ margin: '4px 0' }}>{`Close: ₹${data.close.toFixed(2)}`}</p>
-          <p style={{ margin: '4px 0', color: '#94a3b8' }}>{`Volume: ${data.volume.toLocaleString()}`}</p>
+          <p style={{ margin: '4px 0', color: '#a0a6ac' }}>{`Volume: ${data.volume.toLocaleString()}`}</p>
         </div>
       );
     }
@@ -56,7 +56,7 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
           cx={cx}
           cy={cy}
           r={6}
-          fill={signal.signal_type === 'BUY' ? '#10b981' : '#ef4444'}
+          fill={signal.signal_type === 'BUY' ? '#4ebe96' : '#ef4444'}
           stroke="#fff"
           strokeWidth={2}
           style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))' }}
@@ -70,13 +70,13 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
   return (
     <div className="breakout-chart" style={{ width: '100%', height: '400px' }}>
       <div style={{ marginBottom: '1rem' }}>
-        <h3 style={{ margin: '0', color: '#f8fafc' }}>{symbol} Intraday Chart</h3>
+        <h3 style={{ margin: '0', color: '#ffffff' }}>{symbol} Intraday Chart</h3>
         <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
-          <span style={{ color: '#94a3b8', fontSize: '0.875rem' }}>
-            PDH: <span style={{ color: '#f8fafc', fontWeight: 'bold' }}>₹{pdh.toFixed(2)}</span>
+          <span style={{ color: '#a0a6ac', fontSize: '0.875rem' }}>
+            PDH: <span style={{ color: '#ffffff', fontWeight: 'bold' }}>₹{pdh.toFixed(2)}</span>
           </span>
-          <span style={{ color: '#94a3b8', fontSize: '0.875rem' }}>
-            PDL: <span style={{ color: '#f8fafc', fontWeight: 'bold' }}>₹{pdl.toFixed(2)}</span>
+          <span style={{ color: '#a0a6ac', fontSize: '0.875rem' }}>
+            PDL: <span style={{ color: '#ffffff', fontWeight: 'bold' }}>₹{pdl.toFixed(2)}</span>
           </span>
         </div>
       </div>
@@ -86,15 +86,15 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
           data={chartData}
           margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
         >
-          <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+          <CartesianGrid strokeDasharray="3 3" stroke="#2b2b2b" />
           <XAxis 
             dataKey="time" 
-            stroke="#94a3b8"
-            tick={{ fill: '#94a3b8', fontSize: 12 }}
+            stroke="#a0a6ac"
+            tick={{ fill: '#a0a6ac', fontSize: 12 }}
           />
           <YAxis 
-            stroke="#94a3b8"
-            tick={{ fill: '#94a3b8', fontSize: 12 }}
+            stroke="#a0a6ac"
+            tick={{ fill: '#a0a6ac', fontSize: 12 }}
             domain={['dataMin - 1', 'dataMax + 1']}
           />
           <Tooltip content={<CustomTooltip />} />
@@ -102,10 +102,10 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
           {/* Previous Day High Line */}
           <ReferenceLine 
             y={pdh} 
-            stroke="#10b981" 
+            stroke="#4ebe96" 
             strokeDasharray="5 5" 
             strokeWidth={2}
-            label={{ value: "PDH", position: "right", fill: "#10b981" }}
+            label={{ value: "PDH", position: "right", fill: "#4ebe96" }}
           />
           
           {/* Previous Day Low Line */}
@@ -129,7 +129,7 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
           <Line
             type="monotone"
             dataKey="low"
-            stroke="#3b82f6"
+            stroke="#2f7fd6"
             strokeWidth={1}
             dot={false}
             name="Low"
@@ -137,7 +137,7 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
           <Line
             type="monotone"
             dataKey="close"
-            stroke="#f8fafc"
+            stroke="#ffffff"
             strokeWidth={2}
             dot={<CustomDot />}
             name="Close"
@@ -147,8 +147,8 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
       
       {/* Signal Legend */}
       {symbolSignals.length > 0 && (
-        <div style={{ marginTop: '1rem', padding: '0.75rem', backgroundColor: '#0f172a', borderRadius: '6px' }}>
-          <h4 style={{ margin: '0 0 0.5rem 0', color: '#f8fafc', fontSize: '0.875rem' }}>Recent Signals</h4>
+        <div style={{ marginTop: '1rem', padding: '0.75rem', backgroundColor: '#131313', borderRadius: '6px' }}>
+          <h4 style={{ margin: '0 0 0.5rem 0', color: '#ffffff', fontSize: '0.875rem' }}>Recent Signals</h4>
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             {symbolSignals.slice(-5).map((signal, index) => (
               <div key={index} style={{ 
@@ -156,7 +156,7 @@ const BreakoutChart = ({ symbol, data, pdh, pdl, signals }) => {
                 alignItems: 'center', 
                 gap: '0.5rem',
                 padding: '0.25rem 0.5rem',
-                backgroundColor: signal.signal_type === 'BUY' ? '#10b981' : '#ef4444',
+                backgroundColor: signal.signal_type === 'BUY' ? '#4ebe96' : '#ef4444',
                 borderRadius: '4px',
                 color: 'white',
                 fontSize: '0.75rem'
