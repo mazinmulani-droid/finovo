@@ -86,6 +86,8 @@ async def predict_stock(
         
         return response
         
+    except ValueError:
+        raise HTTPException(status_code=404, detail=f"No price data for {symbol}. Check the NSE symbol, or try again in a minute.")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

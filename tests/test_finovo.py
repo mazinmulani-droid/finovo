@@ -32,6 +32,14 @@ class ModelTest(unittest.TestCase):
         self.assertEqual(self.predict(prices(days=230)), (50.0, None))
 
 
+class PriceLoadingTest(unittest.TestCase):
+    @mock.patch("services.stock_prediction_engine.time.sleep")
+    @mock.patch("services.stock_prediction_engine.yf.Ticker")
+    def test_one_failed_answer_from_yahoo_is_tried_again(self, ticker, _sleep):
+        ticker.return_value.history.side_effect = [ConnectionError("busy"), prices(days=60)]
+        self.assertEqual(len(StockPredictionEngine()._fetch_stock_data("TCS")), 60)
+
+
 class LoginSecretTest(unittest.TestCase):
     def test_a_public_server_needs_a_secret(self):
         with mock.patch.dict(os.environ, {"RENDER": "true", "JWT_SECRET": ""}):

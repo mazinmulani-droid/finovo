@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from datetime import datetime
 from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass
@@ -215,19 +216,17 @@ class StockPredictionEngine:
             raise
     
     def _fetch_stock_data(self, symbol: str, period: str = "3y") -> Optional[pd.DataFrame]:
-        """Fetch historical stock data."""
-        try:
-            ticker = yf.Ticker(symbol + ".NS")
-            data = ticker.history(period=period, interval="1d")
-            
-            if data.empty:
-                return None
-                
-            return data
-            
-        except Exception as e:
-            logger.error(f"Error fetching data for {symbol}: {e}")
-            return None
+        """Fetch historical stock data. Yahoo sometimes fails once, so try a second time."""
+        for attempt in (1, 2):
+            try:
+                data = yf.Ticker(symbol + ".NS").history(period=period, interval="1d")
+                if not data.empty:
+                    return data
+            except Exception as e:
+                logger.warning(f"Try {attempt}: could not load {symbol}: {e}")
+            if attempt == 1:
+                time.sleep(1)
+        return None
     
     def _calculate_all_indicators(self, data: pd.DataFrame) -> Dict[str, Any]:
         """Calculate all technical indicators."""

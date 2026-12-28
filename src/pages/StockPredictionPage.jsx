@@ -15,6 +15,7 @@ const StockPredictionPage = () => {
   const [marketScan, setMarketScan] = useState([]);
   const [topPicks, setTopPicks] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [batchSymbols, setBatchSymbols] = useState("");
   const [scanFilters, setScanFilters] = useState({
     minConfidence: 70,
@@ -26,11 +27,12 @@ const StockPredictionPage = () => {
     
     // Check if user is authenticated
     if (!isAuthenticated) {
-      alert("Please log in to use prediction features.");
+      setError("Please log in to use prediction features.");
       return;
     }
     
     try {
+      setError("");
       setLoading(true);
       const response = await axios.post(
         `${getApiBase()}/prediction/predict/${symbol.toUpperCase()}`,
@@ -43,13 +45,8 @@ const StockPredictionPage = () => {
       setPrediction(response.data);
     } catch (error) {
       console.error("Error predicting stock:", error);
-      if (error.response?.status === 401) {
-        alert("Please log in to use prediction features.");
-      } else if (error.response?.status === 500) {
-        alert("Server error occurred. Please try again later.");
-      } else {
-        alert("Error predicting stock. Please check the symbol and try again.");
-      }
+      const detail = error.response?.data?.detail;
+      setError(typeof detail === "string" && error.response.status < 500 ? detail : "The server did not answer. Please try again in a minute.");
     } finally {
       setLoading(false);
     }
@@ -60,11 +57,12 @@ const StockPredictionPage = () => {
     if (symbols.length === 0) return;
     
     if (!isAuthenticated) {
-      alert("Please log in to use prediction features.");
+      setError("Please log in to use prediction features.");
       return;
     }
     
     try {
+      setError("");
       setLoading(true);
       const response = await axios.post(
         `${getApiBase()}/prediction/predict-batch`,
@@ -74,7 +72,7 @@ const StockPredictionPage = () => {
       setBatchPredictions(response.data);
     } catch (error) {
       console.error("Error in batch prediction:", error);
-      alert("Error in batch prediction. Please check the symbols and try again.");
+      setError("Error in batch prediction. Please check the symbols and try again.");
     } finally {
       setLoading(false);
     }
@@ -83,11 +81,12 @@ const StockPredictionPage = () => {
   const scanMarket = useCallback(async () => {
     // Check if user is authenticated
     if (!isAuthenticated) {
-      alert("Please log in to use prediction features.");
+      setError("Please log in to use prediction features.");
       return;
     }
     
     try {
+      setError("");
       setLoading(true);
       const params = new URLSearchParams();
       params.append('min_confidence', scanFilters.minConfidence);
@@ -103,9 +102,9 @@ const StockPredictionPage = () => {
     } catch (error) {
       console.error("Error scanning market:", error);
       if (error.response?.status === 401) {
-        alert("Please log in to use prediction features.");
+        setError("Please log in to use prediction features.");
       } else {
-        alert("Error scanning market. Please try again.");
+        setError("Error scanning market. Please try again.");
       }
     } finally {
       setLoading(false);
@@ -115,11 +114,12 @@ const StockPredictionPage = () => {
   const getTopPicks = useCallback(async (category = "all") => {
     // Check if user is authenticated
     if (!isAuthenticated) {
-      alert("Please log in to use prediction features.");
+      setError("Please log in to use prediction features.");
       return;
     }
     
     try {
+      setError("");
       setLoading(true);
       const response = await axios.get(
         `${getApiBase()}/prediction/top-picks?category=${category}&limit=10`,
@@ -129,9 +129,9 @@ const StockPredictionPage = () => {
     } catch (error) {
       console.error("Error getting top picks:", error);
       if (error.response?.status === 401) {
-        alert("Please log in to use prediction features.");
+        setError("Please log in to use prediction features.");
       } else {
-        alert("Error getting top picks. Please try again.");
+        setError("Error getting top picks. Please try again.");
       }
     } finally {
       setLoading(false);
@@ -242,6 +242,8 @@ const StockPredictionPage = () => {
           Top Picks
         </button>
       </div>
+
+      {error && <p className="error-inline" role="alert">{error}</p>}
 
       {/* Single Stock Prediction */}
       {activeTab === "single" && (
