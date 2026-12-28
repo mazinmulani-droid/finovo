@@ -249,25 +249,9 @@ Each prediction includes:
 
 ## 🧪 Testing
 
-### Backend Tests
 ```bash
-# Run all tests
-pytest
-
-# Run specific test file
-pytest tests/test_prediction.py
-
-# Run with coverage
-pytest --cov=.
-```
-
-### Frontend Tests
-```bash
-# Run unit tests
-npm test
-
-# Run e2e tests
-npm run test:e2e
+python -m unittest discover tests   # API tests
+npm run lint                         # website code
 ```
 
 ## 📈 Performance Metrics
